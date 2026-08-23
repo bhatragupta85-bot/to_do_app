@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daymark — To-do list</title>
+  <style>
+    :root { --ink:#1d2533; --muted:#768196; --line:#e9eaf0; --paper:#fffdf9; --bg:#f5f6fb; --purple:#6558f5; --lavender:#efedff; --green:#37a979; --red:#e35e68; --orange:#ef9b4c; --composer:#fff; --soft:#f6f5fa; --track:#e8e7ef; --nav:#536074; --active:#4d43c8; --check:#cfd3de; --done:#9da5b2; --delete:#b4bac5; }
+    body.dark { --ink:#f1f1f8; --muted:#a6aec0; --line:#303443; --paper:#191b24; --bg:#11121a; --purple:#958cff; --lavender:#302d51; --composer:#20222d; --soft:#292c39; --track:#353847; --nav:#c5cad8; --active:#c0baff; --check:#555a6c; --done:#7f8799; --delete:#8f96a8; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; background:linear-gradient(135deg,#f4f1ff 0%,#f7f8fb 45%,#edf9f4 100%); color:var(--ink); transition:background .2s,color .2s; }
+    body.dark { background:linear-gradient(135deg,#161626 0%,#11121a 50%,#14231f 100%); }
+    button,input,select { font:inherit; }
+    .app { width:min(100%,1100px); min-height:100vh; margin:auto; display:grid; grid-template-columns:255px 1fr; background:var(--paper); box-shadow:0 18px 70px rgba(47,43,91,.10); }
+    aside { border-right:1px solid var(--line); padding:34px 22px; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:21px; font-weight:800; letter-spacing:-.8px; margin:0 8px 42px; }
+    .brand-mark { width:28px; height:28px; background:var(--purple); border-radius:9px 9px 9px 2px; display:grid; place-items:center; color:white; font-size:17px; }
+    .new-list { width:100%; border:0; border-radius:12px; padding:12px; color:white; background:var(--purple); cursor:pointer; font-weight:700; box-shadow:0 7px 15px #6558f52f; }
+    nav { margin-top:32px; display:grid; gap:7px; }
+    .nav-title { font-size:11px; text-transform:uppercase; letter-spacing:1.1px; color:var(--muted); font-weight:800; padding:0 10px 7px; }
+    .nav-item { border:0; background:none; text-align:left; border-radius:10px; padding:10px; color:var(--nav); cursor:pointer; display:flex; justify-content:space-between; }
+    .nav-item.active { background:var(--lavender); color:var(--active); font-weight:700; }
+    .count { font-size:12px; color:inherit; opacity:.75; }
+    .tag { border:0; width:100%; background:none; display:flex; align-items:center; gap:9px; padding:8px 10px; color:var(--nav); font-size:14px; text-align:left; border-radius:10px; cursor:pointer; }
+    .tag.active { background:var(--soft); color:var(--ink); font-weight:700; }
+    .tag-dot { width:9px;height:9px;border-radius:50%;background:var(--tag); }
+    .theme-switcher { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:4px; background:var(--soft); border-radius:11px; }
+    .theme-button { border:0; background:transparent; color:var(--muted); padding:8px 6px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:650; }
+    .theme-button.active { background:var(--composer); color:var(--ink); box-shadow:0 2px 5px #20223518; }
+    main { padding:42px clamp(22px,5vw,64px); }
+    header { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
+    h1 { margin:0; font-size:32px; letter-spacing:-1.5px; }
+    .date { margin:8px 0 0; color:var(--muted); font-size:14px; }
+    .avatar { width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#ffcf9c,#df8c91); color:#633e4b; display:grid;place-items:center;font-size:13px;font-weight:800; }
+    .progress-area { margin:36px 0 26px; }
+    .progress-label { display:flex; justify-content:space-between; margin-bottom:10px; color:var(--nav); font-size:13px; font-weight:650; }
+    .progress { height:9px; border-radius:9px; background:var(--track); overflow:hidden; }
+    .progress > div { height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,#766cf6,#9a8cff); transition:width .35s ease; }
+    .composer { background:var(--composer); border:1px solid var(--line); padding:10px; border-radius:15px; display:flex; gap:10px; box-shadow:0 7px 20px #36325f08; }
+    .composer input { flex:1; min-width:0; border:0; outline:0; padding:8px; color:var(--ink); background:transparent; caret-color:var(--purple); }
+    .composer input::placeholder { color:var(--muted); opacity:1; }
+    .composer select { max-width:100px; border:0; background:var(--soft); color:var(--muted); border-radius:8px; padding:0 8px; }
+    .add { border:0; border-radius:10px; padding:8px 14px; background:var(--purple); color:white; cursor:pointer; font-weight:750; }
+    .add:hover { filter:brightness(1.06); }
+    .add:focus-visible, .composer input:focus-visible { outline:2px solid var(--purple); outline-offset:2px; }
+    .filters { display:flex; gap:8px; margin:30px 0 15px; border-bottom:1px solid var(--line); }
+    .filter { border:0; background:none; cursor:pointer; color:var(--muted); padding:11px 4px; margin-right:15px; border-bottom:2px solid transparent; font-size:14px; }
+    .filter.active { color:var(--purple); border-color:var(--purple); font-weight:700; }
+    .list { display:grid; gap:2px; }
+    .task { display:grid; grid-template-columns:28px 1fr auto; align-items:center; gap:10px; padding:15px 6px; border-bottom:1px solid var(--line); }
+    .task.done .task-title { text-decoration:line-through; color:var(--done); }
+    .check { appearance:none; width:20px; height:20px; border:2px solid var(--check); border-radius:7px; cursor:pointer; display:grid;place-content:center; }
+    .check:checked { background:var(--purple); border-color:var(--purple); }
+    .check:checked::after { content:'✓'; color:white; font-size:14px; font-weight:800; }
+    .task-title { display:block; font-size:15px; font-weight:650; }
+    .task-meta { display:block; margin-top:4px; color:var(--muted); font-size:12px; }
+    .priority { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.7px; color:var(--p); background:var(--pill); padding:5px 8px; border-radius:99px; }
+    .delete { border:0; background:none; color:var(--delete); cursor:pointer; padding:5px; font-size:18px; line-height:1; }
+    body.dark .priority { background:var(--soft)!important; color:var(--ink)!important; }
+    .empty { text-align:center; padding:48px 15px; color:var(--muted); }
+    .empty strong { display:block; color:var(--ink); margin-bottom:6px; }
+    @media (max-width:700px) { .app { grid-template-columns:1fr; } aside { padding:19px; border-right:0; border-bottom:1px solid var(--line); } .brand { margin:0 0 18px; } .new-list { display:none; } nav { margin-top:0; display:flex; overflow:auto; } .nav-title,.tag { display:none; } .nav-item { white-space:nowrap; } main { padding:30px 20px; } .composer { flex-wrap:wrap; } .composer input { min-width:62%; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand"><span class="brand-mark">✓</span>daymark</div>
+      <button class="new-list" type="button" id="newList">+ New list</button>
+      <nav aria-label="Task views">
+        <span class="nav-title">My tasks</span>
+        <button class="nav-item active" data-view="today">Today <span class="count" id="todayCount"></span></button>
+        <button class="nav-item" data-view="all">All tasks <span class="count" id="allCount"></span></button>
+        <button class="nav-item" data-view="completed">Completed</button>
+        <span class="nav-title" style="margin-top:21px">Lists</span>
+        <button class="tag" type="button" data-list="Personal" style="--tag:#6558f5"><i class="tag-dot"></i>Personal</button>
+        <button class="tag" type="button" data-list="Work" style="--tag:#ef9b4c"><i class="tag-dot"></i>Work</button>
+        <button class="tag" type="button" data-list="Wellness" style="--tag:#37a979"><i class="tag-dot"></i>Wellness</button>
+        <span class="nav-title" style="margin-top:21px">Theme</span>
+        <div class="theme-switcher" aria-label="Color theme"><button class="theme-button" type="button" data-theme="light">☀ Light</button><button class="theme-button" type="button" data-theme="dark">☾ Dark</button></div>
+      </nav>
+    </aside>
+    <main>
+      <header><div><h1 id="viewTitle">Today</h1><p class="date" id="date"></p></div><div class="avatar" aria-label="User profile">G</div></header>
+      <section class="progress-area" aria-label="Today's progress"><div class="progress-label"><span id="progressCopy">0 of 0 tasks done</span><span id="progressPct">0%</span></div><div class="progress"><div id="progressBar"></div></div></section>
+      <form class="composer" id="taskForm"><input id="taskInput" aria-label="New task" placeholder="What needs to get done?" required maxlength="100"><select id="priority" aria-label="Priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select><button class="add">Add task</button></form>
+      <div class="filters" role="tablist" aria-label="Task filter"><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="active">Active</button><button class="filter" data-filter="done">Done</button></div>
+      <section class="list" id="taskList" aria-live="polite"></section>
+    </main>
+  </div>
+  <script>
+    const seed=[
+      {id:1,title:'Review project proposal',priority:'high',list:'Work',done:false},
+      {id:2,title:'Pick up groceries',priority:'medium',list:'Personal',done:false},
+      {id:3,title:'Book dentist appointment',priority:'low',list:'Wellness',done:false},
+      {id:4,title:'Reply to Maya about weekend plans',priority:'medium',list:'Personal',done:true}
+    ];
+    let tasks=JSON.parse(localStorage.getItem('daymarkTasks')||'null')||seed, view='today', filter='all', selectedList=null;
+    function setTheme(theme){ document.body.classList.toggle('dark',theme==='dark'); localStorage.setItem('daymarkTheme',theme); document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('active',b.dataset.theme===theme)); }
+    const date=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric'}).format(new Date());
+    document.querySelector('#date').textContent=date;
+    const save=()=>localStorage.setItem('daymarkTasks',JSON.stringify(tasks));
+    const esc=s=>s.replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    function render(){
+      const base=(view==='completed'?tasks.filter(t=>t.done):tasks).filter(t=>!selectedList||t.list===selectedList);
+      const shown=base.filter(t=>filter==='all'||filter==='done'?filter==='done'?t.done:true:!t.done);
+      document.querySelector('#viewTitle').textContent=selectedList|| (view==='all'?'All tasks':view==='completed'?'Completed': 'Today');
+      document.querySelector('#todayCount').textContent=tasks.filter(t=>!t.done).length;
+      document.querySelector('#allCount').textContent=tasks.length;
+      const complete=tasks.filter(t=>t.done).length, pct=tasks.length?Math.round(complete/tasks.length*100):0;
+      document.querySelector('#progressCopy').textContent=`${complete} of ${tasks.length} tasks done`;
+      document.querySelector('#progressPct').textContent=pct+'%'; document.querySelector('#progressBar').style.width=pct+'%';
+      document.querySelector('#taskList').innerHTML=shown.length?shown.map(t=>`<article class="task ${t.done?'done':''}"><input class="check" type="checkbox" aria-label="Mark ${esc(t.title)} complete" data-id="${t.id}" ${t.done?'checked':''}><div><span class="task-title">${esc(t.title)}</span><span class="task-meta">${t.list}</span></div><div><span class="priority" style="--p:${t.priority==='high'?'#c74e5c':t.priority==='medium'?'#be772a':'#29865e'};--pill:${t.priority==='high'?'#fff0f1':t.priority==='medium'?'#fff5e9':'#edfaf4'}">${t.priority}</span><button class="delete" aria-label="Delete ${esc(t.title)}" data-delete="${t.id}">×</button></div></article>`).join(''):`<div class="empty"><strong>Nothing here yet</strong>Add a task above and keep your day moving.</div>`;
+    }
+    document.querySelector('#taskForm').addEventListener('submit',e=>{e.preventDefault();const input=document.querySelector('#taskInput');tasks.unshift({id:Date.now(),title:input.value.trim(),priority:document.querySelector('#priority').value,list:selectedList||'Personal',done:false}); input.value='';save();render();input.focus();});
+    document.querySelector('#taskList').addEventListener('change',e=>{if(!e.target.matches('.check'))return;tasks=tasks.map(t=>t.id==e.target.dataset.id?{...t,done:e.target.checked}:t);save();render();});
+    document.querySelector('#taskList').addEventListener('click',e=>{const id=e.target.dataset.delete;if(id){tasks=tasks.filter(t=>t.id!=id);save();render();}});
+    document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;selectedList=null;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-list]').forEach(x=>x.classList.remove('active'));render();}));
+    document.querySelectorAll('[data-list]').forEach(b=>b.addEventListener('click',()=>{selectedList=b.dataset.list;view='all';document.querySelectorAll('[data-list]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));render();}));
+    document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render();}));
+    document.querySelector('#newList').addEventListener('click',()=>document.querySelector('#taskInput').focus());
+    document.querySelectorAll('[data-theme]').forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.theme)));
+    setTheme(localStorage.getItem('daymarkTheme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')); render();
+  </script>
+</body>
+</html>
